@@ -25,13 +25,19 @@ function Navbar() {
       setLoading(true);
       try {
         const res = await apiConnector("GET", categories.CATEGORIES_API);
-        console.log("API Response:", res.data.data); // Log the API response
-        setSubLinks(res.data.data);
-        console.log("Sub Links State:", res.data.data); // Log the subLinks state
+        const data = res?.data?.data;
+        console.log("API Response:", data); // Log the API response
+        setSubLinks(Array.isArray(data) ? data : []);
+        console.log(
+          "Sub Links State:",
+          Array.isArray(data) ? data : []
+        ); // Log the subLinks state
       } catch (error) {
         console.log("Could not fetch Categories.", error);
+        setSubLinks([]);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     })();
   }, []);
 
@@ -70,7 +76,7 @@ function Navbar() {
                         <div className="absolute left-[50%] top-0 -z-10 h-6 w-6 translate-x-[80%] translate-y-[-40%] rotate-45 select-none rounded bg-richblack-5"></div>
                         {loading ? (
                           <p className="text-center">Loading...</p>
-                        ) : subLinks.length ? (
+                        ) : Array.isArray(subLinks) && subLinks.length ? (
                           <>
                             {subLinks.map((subLink) => (
                               <Link
